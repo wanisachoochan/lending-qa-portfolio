@@ -92,4 +92,4 @@ docs/                Test strategy
 ## About
 
 Built by **Wanisa Choochan**, Senior QA Engineer with 5+ years testing digital lending and core banking systems.
-[GitHub](https://github.com/wanisachoochan)
+[LinkedIn](https://www.linkedin.com/in/wanisa-choochan) · [GitHub](https://github.com/wanisachoochan)
