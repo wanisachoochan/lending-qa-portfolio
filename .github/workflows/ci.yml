@@ -1,0 +1,104 @@
+# Quality gates: a pull request can only merge when every job below is green
+# (enable "Require status checks to pass" in the repository's branch protection settings).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write # lets the test reporter publish a results summary on each run
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-checks:
+    name: Gate 1 · Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  playwright:
+    name: Gate 2 · Playwright API, contract & UI tests
+    needs: static-checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+      - name: Publish test summary
+        if: ${{ !cancelled() }}
+        uses: dorny/test-reporter@v2
+        with:
+          name: Playwright results
+          path: results/junit.xml
+          reporter: java-junit
+
+  java:
+    name: Gate 3 · Java REST Assured tests
+    needs: static-checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: npm ci
+      - name: Start the API
+        run: |
+          PORT=3100 npm start &
+          timeout 30 bash -c 'until curl -sf http://localhost:3100/health; do sleep 1; done'
+      - run: mvn -B -f tests-java/pom.xml test
+      - name: Upload Surefire reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: tests-java/target/surefire-reports/
+
+  performance:
+    name: Gate 4 · k6 performance thresholds
+    needs: static-checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Start the API
+        run: |
+          PORT=3100 npm start &
+          timeout 30 bash -c 'until curl -sf http://localhost:3100/health; do sleep 1; done'
+      - uses: grafana/setup-k6-action@v1
+      - run: k6 run perf/smoke.js

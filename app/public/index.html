@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Line of Credit Console</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+    h1 { color: #1f3864; }
+    fieldset { border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 1rem; }
+    label { display: block; margin: .4rem 0; }
+    input, select { padding: .35rem; margin-left: .4rem; }
+    button { padding: .4rem .9rem; margin-top: .4rem; }
+    dl { display: grid; grid-template-columns: max-content auto; gap: .3rem 1rem; }
+    dt { font-weight: 600; }
+    [role="alert"] { color: #b91c1c; min-height: 1.2em; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Line of Credit Console</h1>
+  <p role="alert" data-testid="error"></p>
+
+  <form id="open-form">
+    <fieldset>
+      <legend>Open account</legend>
+      <label>Customer name <input name="customerName" required></label>
+      <label>Credit limit (THB) <input name="creditLimit" type="number" step="0.01" required></label>
+      <label>Annual rate (%) <input name="annualRatePct" type="number" step="0.01" required></label>
+      <button type="submit">Open account</button>
+    </fieldset>
+  </form>
+
+  <section id="account" hidden>
+    <h2>Account <span data-testid="account-id"></span></h2>
+    <dl>
+      <dt>Status</dt><dd data-testid="status"></dd>
+      <dt>Available limit</dt><dd data-testid="available-limit"></dd>
+      <dt>Principal</dt><dd data-testid="principal"></dd>
+      <dt>Interest due</dt><dd data-testid="interest-due"></dd>
+      <dt>Fees due</dt><dd data-testid="fees-due"></dd>
+      <dt>Total outstanding</dt><dd data-testid="total-outstanding"></dd>
+    </dl>
+
+    <form id="drawdown-form">
+      <fieldset>
+        <legend>Drawdown</legend>
+        <label>Amount (THB) <input name="amount" type="number" step="0.01" required></label>
+        <button type="submit">Draw down</button>
+      </fieldset>
+    </form>
+
+    <form id="accrue-form">
+      <fieldset>
+        <legend>Accrue interest</legend>
+        <label>Days <input name="days" type="number" step="1" required></label>
+        <button type="submit">Accrue</button>
+      </fieldset>
+    </form>
+
+    <form id="repay-form">
+      <fieldset>
+        <legend>Repayment</legend>
+        <label>Amount (THB) <input name="amount" type="number" step="0.01" required></label>
+        <button type="submit">Repay</button>
+        <p data-testid="last-allocation"></p>
+      </fieldset>
+    </form>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

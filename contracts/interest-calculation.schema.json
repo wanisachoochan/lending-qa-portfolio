@@ -1,0 +1,10 @@
+{
+  "title": "InterestCalculation",
+  "description": "Response of GET /api/calculations/interest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["interest"],
+  "properties": {
+    "interest": { "type": "number", "minimum": 0 }
+  }
+}

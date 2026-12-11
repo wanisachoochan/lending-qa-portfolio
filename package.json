@@ -1,0 +1,29 @@
+{
+  "name": "lending-qa-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Quality engineering portfolio: a Line of Credit lending API with Playwright (TypeScript) and REST Assured (Java) test suites, contract tests, k6 performance checks and CI quality gates.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node app/src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test",
+    "test:api": "playwright test --project=api --project=contract",
+    "test:ui": "playwright test --project=ui",
+    "test:java": "mvn -q -f tests-java/pom.xml test",
+    "report": "playwright show-report"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "ajv": "^8.20.0",
+    "typescript": "^7.0.2"
+  }
+}

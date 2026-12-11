@@ -1,0 +1,23 @@
+{
+  "title": "Repayment",
+  "description": "Response of POST /repayments and POST /repayments/{id}/reversal. The nested account is checked against account.schema.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repaymentId", "amount", "allocation", "reversed", "account"],
+  "properties": {
+    "repaymentId": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "amount": { "type": "number", "minimum": 0.01 },
+    "allocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fees", "interest", "principal"],
+      "properties": {
+        "fees": { "type": "number", "minimum": 0 },
+        "interest": { "type": "number", "minimum": 0 },
+        "principal": { "type": "number", "minimum": 0 }
+      }
+    },
+    "reversed": { "type": "boolean" },
+    "account": { "type": "object" }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Account",
+  "description": "Line of Credit account as returned by GET/POST /api/accounts. Shared by the TypeScript and Java contract tests.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "customerName", "status", "creditLimit", "availableLimit", "annualRatePct", "principal", "interestDue", "feesDue", "totalOutstanding", "createdAt"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "customerName": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enum": ["ACTIVE", "CLOSED"] },
+    "creditLimit": { "type": "number", "minimum": 0 },
+    "availableLimit": { "type": "number", "minimum": 0 },
+    "annualRatePct": { "type": "number", "minimum": 0, "maximum": 36 },
+    "principal": { "type": "number", "minimum": 0 },
+    "interestDue": { "type": "number", "minimum": 0 },
+    "feesDue": { "type": "number", "minimum": 0 },
+    "totalOutstanding": { "type": "number", "minimum": 0 },
+    "createdAt": { "type": "string", "format": "date-time" }
+  }
+}
